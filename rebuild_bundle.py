@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Rebuild and extract the course project archive from its Base64 parts."""
+"""Rebuild the course project archive and inject the checked-in real dataset."""
 from __future__ import annotations
 
 import base64
 import hashlib
+import shutil
 from pathlib import Path
 import tarfile
 
@@ -12,6 +13,8 @@ PARTS_DIR = ROOT / "bundle_parts"
 ARCHIVE = ROOT / "internet_discussions_project.tar.gz"
 DESTINATION = ROOT
 EXPECTED_SHA256 = "7ddb6accd58b0c65c661ab5b2d60e960340340447bea1741ce96c63f4303300f"
+DATASET = ROOT / "data" / "raw" / "train.csv"
+PROJECT = ROOT / "internet_discussions_project"
 
 
 def main() -> None:
@@ -30,7 +33,6 @@ def main() -> None:
         )
 
     ARCHIVE.write_bytes(archive_bytes)
-    # Guard extraction against path traversal, even though the archive is project-owned.
     with tarfile.open(ARCHIVE, mode="r:gz") as tar:
         base = DESTINATION.resolve()
         for member in tar.getmembers():
@@ -39,10 +41,21 @@ def main() -> None:
                 raise SystemExit(f"Unsafe archive path: {member.name}")
         tar.extractall(DESTINATION)
 
+    if DATASET.is_file():
+        target = PROJECT / "data" / "raw" / "train.csv"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(DATASET, target)
+        manifest = DATASET.with_name("dataset_manifest.json")
+        if manifest.is_file():
+            shutil.copy2(manifest, target.with_name("dataset_manifest.json"))
+        print(f"Injected real dataset: {target} ({target.stat().st_size:,} bytes)")
+    else:
+        print("Dataset not yet downloaded; run: python scripts/fetch_dataset.py")
+
     print(f"Verified archive: {ARCHIVE.name}")
     print(f"SHA-256: {digest}")
-    print(f"Project extracted to: {DESTINATION / 'internet_discussions_project'}")
-    print("Next: cd internet_discussions_project && pip install -r requirements.txt && pytest -q")
+    print(f"Project extracted to: {PROJECT}")
+    print("Next: cd internet_discussions_project && pip install -r requirements.txt && python run_analysis.py")
 
 
 if __name__ == "__main__":
