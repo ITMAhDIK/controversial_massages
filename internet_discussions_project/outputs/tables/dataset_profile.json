@@ -1,0 +1,16 @@
+{
+  "messages_with_text": 5674,
+  "labeled_messages": 4581,
+  "unlabeled_messages": 1093,
+  "unique_threads": 2488,
+  "class_counts": {
+    "negative": 1988,
+    "neutral": 1101,
+    "positive": 1492
+  },
+  "class_percentages": {
+    "negative": 43.396638288583276,
+    "neutral": 24.03405370006549,
+    "positive": 32.56930801135123
+  }
+}

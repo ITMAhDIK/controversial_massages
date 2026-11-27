@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>گزارش پروژه داده‌کاوی متن — پیام‌ها و بحث‌های اینترنتی</title>
+<style>
+:root{--ink:#172235;--muted:#5b6678;--line:#d8dee8;--paper:#fff;--bg:#f4f6fa;--accent:#244c7a}
+*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;line-height:2;max-width:1120px;margin:28px auto;padding:0 18px;color:var(--ink);background:var(--bg)}
+h1,h2,h3{color:var(--accent);line-height:1.6}section{background:var(--paper);padding:22px;margin:18px 0;border:1px solid var(--line);border-radius:12px}
+p{margin:.55rem 0}.meta{color:var(--muted);font-size:.9rem}table{border-collapse:collapse;width:100%;margin:14px 0;background:white}td,th{border:1px solid var(--line);padding:8px;text-align:center}th{background:#edf2f8}.metrics{direction:ltr}img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;margin:10px 0}code{direction:ltr;display:inline-block;background:#eef1f5;padding:1px 5px;border-radius:4px}.note{background:#fff8e8;padding:12px;border-right:4px solid #c28b27}.summary{font-size:1.05rem;font-weight:bold}
+</style></head><body>
+<h1>گزارش پروژه: بازنمایی متن در پیام‌ها و بحث‌های اینترنتی</h1>
+<p class="meta">درس پردازش متن | زمان تولید: 2026-11-27 21:10</p>
+<section><h2>۱. معرفی دیتاست و دلیل انتخاب</h2>
+<p>داده مورد استفاده <b>Twitter Conversations Sentiment Dataset</b> از DataHive AI در Hugging Face است. این مجموعه شامل متن پیام‌های کوتاه شبکه اجتماعی، شناسه هر پیام، شناسه ریشه گفتگو و شناسه پیام والد است. بنابراین علاوه بر محتوای زبانی، رابطه پاسخ‌ها و ساختار بحث نیز تا حدی قابل مشاهده است.</p>
+<p>مجموعه برای موضوع «پیام‌ها و بحث‌های اینترنتی» انتخاب شد، زیرا مستقیماً از پیام‌های عمومی شبکه اجتماعی تشکیل شده و برای هر پیامِ برچسب‌خورده یکی از سه کلاس احساس مثبت، منفی یا خنثی دارد. زبان مجموعه انگلیسی است و نام کاربری/لینک‌ها در نسخه منتشرشده ناشناس‌سازی شده‌اند.</p>
+<p>تعداد پیام‌های دارای متن پس از حذف متن خالی: <b>5,674</b>؛ تعداد پیام‌های دارای برچسب معتبر: <b>4,581</b>؛ پیام‌های بدون برچسب معتبر: <b>1,093</b>؛ تعداد رشته‌گفتگوها: <b>2,488</b>.</p>
+<p class="meta">منبع: <a href="https://huggingface.co/datasets/datahiveai/Twitter-Conversations-Sentiment-Dataset">صفحه رسمی دیتاست</a>. مجوز اعلام‌شده CC BY-NC 4.0 است؛ استفاده و بازنشر باید مطابق مجوز غیرتجاری و همراه با ارجاع باشد.</p></section>
+<section><h2>۲. پیش‌پردازش پایه</h2>
+<ul><li>یکسان‌سازی Unicode و تبدیل HTML entities به متن عادی.</li><li>حذف URLها، نام‌های کاربری و placeholderهای ناشناس‌سازی‌شده مانند <code>&lt;USER&gt;</code> و <code>&lt;URL&gt;</code>.</li><li>حفظ واژه بعد از علامت هشتگ و حذف نشانه‌گذاری‌های مزاحم.</li><li>تبدیل حروف به lowercase و یکسان‌سازی فاصله‌ها.</li><li>حذف stop words انگلیسی در مرحله بردارسازی؛ برای یکسان بودن مقایسه Count و TF-IDF از واژگان مشترک استفاده شده است.</li></ul>
+</section>
+<section><h2>۳. بازنمایی متن</h2>
+<h3>Bag of Words و TF-IDF</h3>
+<p>Bag of Words تعداد خام وقوع هر واژه/ترکیب دوتایی را ثبت می‌کند. TF-IDF فراوانی واژه در سند را با کمیابی آن در کل اسناد وزن‌دهی می‌کند. برای مقایسه مستقیم، هر دو نمایش با واژگان یکسان ساخته شده‌اند؛ فایل <code>vectors/vector_comparison_first_document.csv</code> مقادیر واقعی سند اول را واژه‌به‌واژه نشان می‌دهد.</p>
+<img src="figures/count_vs_tfidf.png" alt="مقایسه مقادیر Count و TF-IDF">
+<p><a href="vectors/vector_comparison_first_document.csv">دانلود جدول مقایسه بردار سند اول</a></p>
+<h3>Document Embedding</h3>
+<p>منبع بردار سند در این اجرا: <code>TF-IDF + TruncatedSVD fallback (not a neural embedding)</code>. مسیر اصلی از مدل ازپیش‌آموزش‌دیده <code>all-MiniLM-L6-v2</code> استفاده می‌کند. اگر مدل به‌دلیل محدودیت شبکه/نصب قابل دریافت نباشد، برنامه از TF-IDF به‌همراه TruncatedSVD به‌عنوان مسیر جایگزین استفاده می‌کند؛ این مسیر جایگزین embedding عصبی نیست و در تفسیر نتایج باید این تفاوت در نظر گرفته شود.</p>
+</section>
+<section><h2>۴. مدل‌سازی موضوعی LDA</h2>
+<p>مدل LDA با دو مقدار متفاوت تعداد موضوعات یعنی K=5، 8 اجرا شده است. ورودی LDA ماتریس فراوانی خام Bag of Words است، نه TF-IDF. جدول زیر ۱۵ واژه با بیشترین وزن هر موضوع را نشان می‌دهد. برچسب معنایی هر موضوع باید از روی هم‌وقوعی این واژه‌ها و نمونه اسناد متعلق به آن تعیین شود؛ نام موضوع یک برچسب تفسیری است، نه خروجی قطعی الگوریتم.</p>
+<h3>مدل LDA با K=5</h3><table><thead><tr><th>موضوع</th><th>۱۵ واژه با بیشترین وزن</th></tr></thead><tbody><tr><td>1</td><td>charlie, kirk, charlie kirk, people, need, like, just, crime, left, law, did, judge, violent, violence, iryna</td></tr><tr><td>2</td><td>like, good, just, right, grok, true, today, people, great, i&#x27;m, make, want, need, soon, video</td></tr><tr><td>3</td><td>just, god, it&#x27;s, time, day, make, know, life, thank, america, gm, people, going, think, don&#x27;t</td></tr><tr><td>4</td><td>yes, years, want, like, work, time, just, free, ai, power, real, money, did, old, elon</td></tr><tr><td>5</td><td>la, people, que, white, love, black, en, los, man, like, don&#x27;t, el, follow, need, just</td></tr></tbody></table><h3>مدل LDA با K=8</h3><table><thead><tr><th>موضوع</th><th>۱۵ واژه با بیشترین وزن</th></tr></thead><tbody><tr><td>1</td><td>charlie, kirk, charlie kirk, people, like, need, just, democrats, exactly, peace, violence, did, shot, public, left</td></tr><tr><td>2</td><td>grok, like, just, good, today, right, video, new, i&#x27;m, morning, looks, imagine, america, soon, want</td></tr><tr><td>3</td><td>just, it&#x27;s, god, gm, life, time, going, day, make, don&#x27;t, good, like, thought, crime, trump</td></tr><tr><td>4</td><td>yes, years, just, money, free, time, care, black, work, like, did, i&#x27;m, health, real, world</td></tr><tr><td>5</td><td>people, love, law, just, like, thank, white, think, man, judges, don&#x27;t, world, need, real, follow</td></tr><tr><td>6</td><td>people, elon, know, like, musk, just, true, want, say, lives, matter, white, stop, elon musk, tesla</td></tr><tr><td>7</td><td>crypto, make, eth, btc, people, like, valentina, states, need, sol, united, bitcoin, sure, place, just</td></tr><tr><td>8</td><td>que, la, en, los, el, lol, justice, iryna, want, se, charlotte, death, ukrainian, es, media</td></tr></tbody></table>
+<img src="figures/lda_top_terms.png" alt="واژه‌های برتر همه موضوعات LDA">
+<h3>کاوش تعاملی LDAvis</h3><ul><li><a href="lda_vis/ldavis_k5.html">مشاهده LDAvis ldavis_k5.html</a></li><li><a href="lda_vis/ldavis_k8.html">مشاهده LDAvis ldavis_k8.html</a></li></ul>
+<p class="note">در LDAvis، فاصله و هم‌پوشانی دایره‌ها نمایی از تفاوت توزیع واژه‌ای موضوعات است؛ واژه‌های سمت راست با تغییر λ از مرتب‌سازی صرفاً پرتکرار به واژه‌های متمایزکننده نزدیک می‌شوند. برای تفسیر، هم موقعیت موضوع و هم واژه‌های برجسته را بررسی کنید.</p>
+</section>
+<section><h2>۵. شباهت اسناد و نقشه t-SNE</h2>
+<p>شباهت اسناد با cosine similarity در فضای embedding محاسبه شده است. فایل <code>tables/nearest_similar_documents.csv</code> برای هر سند نزدیک‌ترین اسناد را همراه با مقدار شباهت و متن دو پیام ارائه می‌کند. در این اجرا 1,200 سند برای t-SNE نمونه‌گیری شد؛ مقدار perplexity برابر 30 بود.</p>
+<img src="figures/tsne_embedding.png" alt="نقشه دوبعدی t-SNE">
+<p>در این نقشه، اسناد نزدیک‌تر از نظر ساختار محلی فضای برداری مشابه‌ترند. محورهای t-SNE معنای مستقیم ندارند و فاصله‌های دور یا اندازه خوشه‌ها را نباید به‌صورت کمی و دقیق تفسیر کرد؛ t-SNE ابزار اکتشافی برای مشاهده همسایگی‌ها است.</p>
+</section>
+<section><h2>۶. توزیع کلاس‌ها و طبقه‌بندی اسناد</h2>
+<p>طبقه‌بند ثابت در تمام آزمایش‌ها Logistic Regression با وزن‌دهی متوازن کلاس‌ها است. تنها نمایش ورودی تغییر می‌کند: فراوانی خام، TF-IDF و Document Embedding. برای جلوگیری از نشت اطلاعات، واژگان و وزن‌های TF-IDF درون هر fold و فقط با داده آموزش برازش شده‌اند. تقسیم‌بندی بر اساس <code>root_id</code> انجام شده تا پیام‌های یک گفتگو به‌طور هم‌زمان در آموزش و اعتبارسنجی قرار نگیرند.</p>
+<table><thead><tr><th>برچسب</th><th>تعداد</th><th>درصد از داده برچسب‌دار</th></tr></thead><tbody><tr><td>negative</td><td>1,988</td><td>43.4%</td></tr><tr><td>neutral</td><td>1,101</td><td>24.0%</td></tr><tr><td>positive</td><td>1,492</td><td>32.6%</td></tr></tbody></table>
+<img src="figures/class_distribution.png" alt="توزیع برچسب‌های دیتاست">
+<p><b>روش اعتبارسنجی:</b> StratifiedGroupKFold (group=root_id, k=5). معیارهای Accuracy، Macro-F1 و Weighted-F1 میانگین foldها هستند؛ انحراف معیار Accuracy و Macro-F1 نیز گزارش شده است. Macro-F1 برای ارزیابی عملکرد روی همه کلاس‌ها، به‌ویژه در صورت نامتوازن بودن تعداد نمونه‌ها، اهمیت دارد.</p>
+<table class="dataframe metrics">
+  <thead>
+    <tr style="text-align: right;">
+      <th>representation</th>
+      <th>accuracy_mean</th>
+      <th>accuracy_std</th>
+      <th>macro_f1_mean</th>
+      <th>macro_f1_std</th>
+      <th>weighted_f1_mean</th>
+      <th>macro_precision_mean</th>
+      <th>macro_recall_mean</th>
+      <th>cv_folds</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>tfidf</td>
+      <td>0.5791</td>
+      <td>0.0124</td>
+      <td>0.5602</td>
+      <td>0.0110</td>
+      <td>0.5808</td>
+      <td>0.5608</td>
+      <td>0.5608</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>bow</td>
+      <td>0.5706</td>
+      <td>0.0132</td>
+      <td>0.5595</td>
+      <td>0.0132</td>
+      <td>0.5755</td>
+      <td>0.5623</td>
+      <td>0.5639</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>embedding</td>
+      <td>0.5322</td>
+      <td>0.0183</td>
+      <td>0.5188</td>
+      <td>0.0177</td>
+      <td>0.5370</td>
+      <td>0.5219</td>
+      <td>0.5219</td>
+      <td>5</td>
+    </tr>
+  </tbody>
+</table>
+<p class="summary">بهترین نمایش در این اجرای واقعی بر اساس Macro-F1: tfidf (Macro-F1=0.5602 و Accuracy=0.5791).</p>
+<p><a href="tables/classification_comparison.csv">دریافت جدول مقایسه</a> | <a href="tables/cross_validation_folds.csv">دریافت نتایج هر fold</a></p>
+</section>
+<section><h2>۷. نتیجه‌گیری</h2>
+<p>نتیجه برتر باید از روی جدول آزمایش همین اجرا انتخاب شود. اگر TF-IDF برتر باشد، می‌توان آن را به توانایی‌اش در کاهش اثر واژه‌های عمومی و برجسته‌کردن واژه‌های متمایزکننده نسبت داد. اگر BoW برتر باشد، ممکن است نشانه اهمیت واژه‌های صریح و تکرار آن‌ها برای تشخیص احساس در این مجموعه باشد. اگر embedding برتر باشد، احتمالاً اطلاعات معنایی/هم‌معنایی فراتر از تطبیق واژه‌های دقیق مفید بوده است. این توضیح‌ها فرضیه‌های تفسیری‌اند و باید با نمونه خطاها و واژه‌های موضوعی سنجیده شوند.</p>
+<p>محدودیت‌ها: مجموعه انگلیسی و مبتنی بر توییت است؛ همه پیام‌ها برچسب ندارند؛ برچسب احساس برای پاسخ‌ها با توجه به متن و زمینه گفتگو تعریف شده؛ اندازه مجموعه یک نمونه عمومی ۶۱۹۵ ردیفی است و برای تعمیم به همه شبکه‌های اجتماعی کافی نیست. کیفیت و توازن کلاس‌ها باید از جدول توزیع همین اجرا خوانده شود.</p>
+</section>
+<section><h2>۸. منابع</h2>
+<ul><li><a href="https://huggingface.co/datasets/datahiveai/Twitter-Conversations-Sentiment-Dataset">DataHive AI — Twitter Conversations Sentiment Dataset</a></li>
+<li><a href="https://scikit-learn.org/stable/">scikit-learn documentation</a></li>
+<li><a href="https://www.sbert.net/">Sentence Transformers documentation</a></li>
+<li><a href="https://pyldavis.readthedocs.io/">pyLDAvis documentation</a></li></ul>
+</section>
+</body></html>

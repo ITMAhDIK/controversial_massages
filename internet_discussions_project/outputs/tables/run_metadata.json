@@ -1,0 +1,11 @@
+{
+  "dataset_url": "https://huggingface.co/datasets/datahiveai/Twitter-Conversations-Sentiment-Dataset/resolve/main/train.csv",
+  "embedding_source": "TF-IDF + TruncatedSVD fallback (not a neural embedding)",
+  "topic_counts": [
+    5,
+    8
+  ],
+  "best_representation": "tfidf",
+  "cv_method": "StratifiedGroupKFold (group=root_id, k=5)",
+  "random_state": 42
+}
