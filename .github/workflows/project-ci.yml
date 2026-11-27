@@ -1,23 +1,68 @@
-name: Rebuild project and run tests
+name: Download dataset, analyze and test project
 
 on:
   push:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
-  test:
+  dataset-and-analysis:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Rebuild complete project archive
+
+      - name: Download and validate the real dataset
+        run: python scripts/fetch_dataset.py --output data/raw/train.csv
+
+      - name: Commit the licensed dataset to the repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/raw/train.csv data/raw/dataset_manifest.json data/DATASET_LICENSE.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Add licensed Twitter conversation sample dataset"
+            git push
+          else
+            echo "Dataset is already committed and unchanged."
+          fi
+
+      - name: Rebuild the project and inject the dataset
         run: python rebuild_bundle.py
-      - name: Install project dependencies
-        run: pip install -r internet_discussions_project/requirements-ci.txt
-      - name: Run tests
+
+      - name: Install complete project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r internet_discussions_project/requirements.txt
+
+      - name: Run unit and integration tests
         working-directory: internet_discussions_project
         run: pytest -q
+
+      - name: Run the full analysis on the downloaded dataset
+        working-directory: internet_discussions_project
+        run: python run_analysis.py
+
+      - name: Commit reproducible analysis results
+        run: |
+          git add internet_discussions_project/outputs
+          if ! git diff --cached --quiet; then
+            git commit -m "Add generated text-mining analysis results"
+            git push
+          else
+            echo "No generated outputs to commit."
+          fi
+
+      - name: Upload analysis report and figures
+        uses: actions/upload-artifact@v4
+        with:
+          name: internet-discussions-analysis
+          path: internet_discussions_project/outputs/
+          if-no-files-found: warn
+          retention-days: 30
