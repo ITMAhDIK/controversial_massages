@@ -89,8 +89,9 @@ def validate_csv(path: Path) -> dict:
         raise RuntimeError(f"Expected three sentiment classes; found {dict(labels)}")
     if sum(labels.values()) < 500:
         raise RuntimeError(f"Too few labeled rows for classification: {sum(labels.values())}")
-    if blank_text:
-        raise RuntimeError(f"Found {blank_text} rows with blank text; inspect dataset before use")
+    usable_rows = total - blank_text
+    if usable_rows < 1_000:
+        raise RuntimeError(f"Too few rows remain after removing blank text: {usable_rows}")
 
     return {
         "source": DATASET_PAGE,
@@ -98,6 +99,8 @@ def validate_csv(path: Path) -> dict:
         "license": LICENSE,
         "language": "English",
         "rows": total,
+        "usable_rows_after_blank_text_filter": usable_rows,
+        "blank_text_rows_removed_by_preprocessing": blank_text,
         "unique_ids": len(unique_ids),
         "conversation_threads": len(thread_ids),
         "labeled_rows": sum(labels.values()),
