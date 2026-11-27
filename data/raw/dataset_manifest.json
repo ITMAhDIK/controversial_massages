@@ -1,0 +1,29 @@
+{
+  "source": "https://huggingface.co/datasets/datahiveai/Twitter-Conversations-Sentiment-Dataset",
+  "download_url": "https://huggingface.co/datasets/datahiveai/Twitter-Conversations-Sentiment-Dataset/resolve/main/train.csv?download=true",
+  "license": "CC BY-NC 4.0",
+  "language": "English",
+  "rows": 6195,
+  "usable_rows_after_blank_text_filter": 6191,
+  "blank_text_rows_removed_by_preprocessing": 4,
+  "unique_ids": 6195,
+  "conversation_threads": 2660,
+  "labeled_rows": 4581,
+  "unlabeled_rows": 1614,
+  "sentiment_counts": {
+    "negative": 1988,
+    "neutral": 1101,
+    "positive": 1492
+  },
+  "columns": [
+    "id",
+    "parent_id",
+    "root_id",
+    "sentiment",
+    "text"
+  ],
+  "sha256": "c1a66f14e4bce8188122ff8ad2670e39ec1ed3977c9a3ca3d0286df22ea60bfd",
+  "file_bytes": 1009333,
+  "downloaded_at_utc": "2026-11-27T21:07:30.529918+00:00",
+  "note": "This is the openly available 6.2K-row sample described by the dataset card. The publisher states that its larger/full dataset requires contacting DataHive."
+}
