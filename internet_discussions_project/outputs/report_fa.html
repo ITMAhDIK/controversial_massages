@@ -9,7 +9,7 @@ h1,h2,h3{color:var(--accent);line-height:1.6}section{background:var(--paper);pad
 p{margin:.55rem 0}.meta{color:var(--muted);font-size:.9rem}table{border-collapse:collapse;width:100%;margin:14px 0;background:white}td,th{border:1px solid var(--line);padding:8px;text-align:center}th{background:#edf2f8}.metrics{direction:ltr}img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;margin:10px 0}code{direction:ltr;display:inline-block;background:#eef1f5;padding:1px 5px;border-radius:4px}.note{background:#fff8e8;padding:12px;border-right:4px solid #c28b27}.summary{font-size:1.05rem;font-weight:bold}
 </style></head><body>
 <h1>گزارش پروژه: بازنمایی متن در پیام‌ها و بحث‌های اینترنتی</h1>
-<p class="meta">درس پردازش متن | زمان تولید: 2026-12-06 22:20</p>
+<p class="meta">درس پردازش متن | زمان تولید: 2026-12-06 22:41</p>
 <section><h2>۱. معرفی دیتاست و دلیل انتخاب</h2>
 <p>داده مورد استفاده <b>Twitter Conversations Sentiment Dataset</b> از DataHive AI در Hugging Face است. این مجموعه شامل متن پیام‌های کوتاه شبکه اجتماعی، شناسه هر پیام، شناسه ریشه گفتگو و شناسه پیام والد است. بنابراین علاوه بر محتوای زبانی، رابطه پاسخ‌ها و ساختار بحث نیز تا حدی قابل مشاهده است.</p>
 <p>مجموعه برای موضوع «پیام‌ها و بحث‌های اینترنتی» انتخاب شد، زیرا مستقیماً از پیام‌های عمومی شبکه اجتماعی تشکیل شده و برای هر پیامِ برچسب‌خورده یکی از سه کلاس احساس مثبت، منفی یا خنثی دارد. زبان مجموعه انگلیسی است و نام کاربری/لینک‌ها در نسخه منتشرشده ناشناس‌سازی شده‌اند.</p>
@@ -28,7 +28,7 @@ p{margin:.55rem 0}.meta{color:var(--muted);font-size:.9rem}table{border-collapse
 </section>
 <section><h2>۴. مدل‌سازی موضوعی LDA</h2>
 <p>مدل LDA با دو مقدار متفاوت تعداد موضوعات یعنی K=5، 8 اجرا شده است. ورودی LDA ماتریس فراوانی خام Bag of Words است، نه TF-IDF. جدول زیر ۱۵ واژه با بیشترین وزن هر موضوع را نشان می‌دهد. برچسب معنایی هر موضوع باید از روی هم‌وقوعی این واژه‌ها و نمونه اسناد متعلق به آن تعیین شود؛ نام موضوع یک برچسب تفسیری است، نه خروجی قطعی الگوریتم.</p>
-<h3>مدل LDA با K=5</h3><table><thead><tr><th>موضوع</th><th>۱۵ واژه با بیشترین وزن</th></tr></thead><tbody><tr><td>1</td><td>just, make, like, people, good, it&#x27;s, right, time, think, i&#x27;m, america, going, better, power, look</td></tr><tr><td>2</td><td>la, que, white, crypto, en, years, los, el, think, people, btc, eth, se, death, new</td></tr><tr><td>3</td><td>charlie, kirk, charlie kirk, love, god, know, people, got, trump, country, family, pray, like, don, america</td></tr><tr><td>4</td><td>people, justice, it&#x27;s, say, want, need, just, stop, don&#x27;t, long, i&#x27;m, great, like, good, iryna</td></tr><tr><td>5</td><td>yes, like, man, time, world, just, gm, black, musk, thank, real, elon, news, day, woman</td></tr></tbody></table><h3>مدل LDA با K=8</h3><table><thead><tr><th>موضوع</th><th>۱۵ واژه با بیشترین وزن</th></tr></thead><tbody><tr><td>1</td><td>just, people, make, like, true, good, it&#x27;s, right, i&#x27;m, think, america, person, world, don&#x27;t, violent</td></tr><tr><td>2</td><td>years, people, just, don&#x27;t, new, think, today, money, like, agree, ago, dei, use, white, tell</td></tr><tr><td>3</td><td>charlie, kirk, charlie kirk, god, trump, old, people, got, president, pray, know, love, words, seen, yes</td></tr><tr><td>4</td><td>people, want, it&#x27;s, stop, long, justice, say, just, day, god, need, cat, time, bless, valentina</td></tr><tr><td>5</td><td>like, gm, real, elon, musk, world, want, good, morning, thank, man, elon musk, time, government, money</td></tr><tr><td>6</td><td>white, people, america, black, going, great, need, just, work, time, make, iryna, states, justice, matter</td></tr><tr><td>7</td><td>la, que, yes, en, los, like, el, grok, se, lol, life, day, exactly, son, black</td></tr><tr><td>8</td><td>crypto, tesla, law, time, best, beautiful, btc, eth, like, love, big, sol, just, people, judge</td></tr></tbody></table>
+<h3>مدل LDA با K=5</h3><table><thead><tr><th>موضوع</th><th>۱۵ واژه با بیشترین وزن</th></tr></thead><tbody><tr><td>1</td><td>charlie, kirk, charlie kirk, people, need, like, just, crime, left, law, did, judge, violent, violence, iryna</td></tr><tr><td>2</td><td>like, good, just, right, grok, true, today, people, great, i&#x27;m, make, want, need, soon, video</td></tr><tr><td>3</td><td>just, god, it&#x27;s, time, day, make, know, life, thank, america, gm, people, going, think, don&#x27;t</td></tr><tr><td>4</td><td>yes, years, want, like, work, time, just, free, ai, power, real, money, did, old, elon</td></tr><tr><td>5</td><td>la, people, que, white, love, black, en, los, man, like, don&#x27;t, el, follow, need, just</td></tr></tbody></table><h3>مدل LDA با K=8</h3><table><thead><tr><th>موضوع</th><th>۱۵ واژه با بیشترین وزن</th></tr></thead><tbody><tr><td>1</td><td>charlie, kirk, charlie kirk, people, like, need, just, democrats, exactly, peace, violence, did, shot, public, left</td></tr><tr><td>2</td><td>grok, like, just, good, today, right, video, new, i&#x27;m, morning, looks, imagine, america, soon, want</td></tr><tr><td>3</td><td>just, it&#x27;s, god, gm, life, time, going, day, make, don&#x27;t, good, like, thought, crime, trump</td></tr><tr><td>4</td><td>yes, years, just, money, free, time, care, black, work, like, did, i&#x27;m, health, real, world</td></tr><tr><td>5</td><td>people, love, law, just, like, thank, white, think, man, judges, don&#x27;t, world, need, real, follow</td></tr><tr><td>6</td><td>people, elon, know, like, musk, just, true, want, say, lives, matter, white, stop, elon musk, tesla</td></tr><tr><td>7</td><td>crypto, make, eth, btc, people, like, valentina, states, need, sol, united, bitcoin, sure, place, just</td></tr><tr><td>8</td><td>que, la, en, los, el, lol, justice, iryna, want, se, charlotte, death, ukrainian, es, media</td></tr></tbody></table>
 <img src="figures/lda_top_terms.png" alt="واژه‌های برتر همه موضوعات LDA">
 <h3>کاوش تعاملی LDAvis</h3><ul><li><a href="lda_vis/ldavis_k5.html">مشاهده LDAvis ldavis_k5.html</a></li><li><a href="lda_vis/ldavis_k8.html">مشاهده LDAvis ldavis_k8.html</a></li></ul>
 <p class="note">در LDAvis، فاصله و هم‌پوشانی دایره‌ها نمایی از تفاوت توزیع واژه‌ای موضوعات است؛ واژه‌های سمت راست با تغییر λ از مرتب‌سازی صرفاً پرتکرار به واژه‌های متمایزکننده نزدیک می‌شوند. برای تفسیر، هم موقعیت موضوع و هم واژه‌های برجسته را بررسی کنید.</p>
@@ -60,40 +60,40 @@ p{margin:.55rem 0}.meta{color:var(--muted);font-size:.9rem}table{border-collapse
   <tbody>
     <tr>
       <td>tfidf</td>
-      <td>0.5813</td>
-      <td>0.0125</td>
-      <td>0.5627</td>
-      <td>0.0103</td>
-      <td>0.5830</td>
-      <td>0.5633</td>
-      <td>0.5634</td>
+      <td>0.5791</td>
+      <td>0.0124</td>
+      <td>0.5602</td>
+      <td>0.0110</td>
+      <td>0.5808</td>
+      <td>0.5608</td>
+      <td>0.5608</td>
       <td>5</td>
     </tr>
     <tr>
       <td>bow</td>
-      <td>0.5680</td>
-      <td>0.0089</td>
-      <td>0.5569</td>
-      <td>0.0098</td>
-      <td>0.5727</td>
-      <td>0.5596</td>
-      <td>0.5614</td>
+      <td>0.5706</td>
+      <td>0.0132</td>
+      <td>0.5595</td>
+      <td>0.0132</td>
+      <td>0.5755</td>
+      <td>0.5623</td>
+      <td>0.5639</td>
       <td>5</td>
     </tr>
     <tr>
       <td>embedding</td>
-      <td>0.5431</td>
-      <td>0.0211</td>
-      <td>0.5282</td>
-      <td>0.0182</td>
-      <td>0.5473</td>
-      <td>0.5307</td>
-      <td>0.5308</td>
+      <td>0.5322</td>
+      <td>0.0183</td>
+      <td>0.5188</td>
+      <td>0.0177</td>
+      <td>0.5370</td>
+      <td>0.5219</td>
+      <td>0.5219</td>
       <td>5</td>
     </tr>
   </tbody>
 </table>
-<p class="summary">بهترین نمایش در این اجرای واقعی بر اساس Macro-F1: tfidf (Macro-F1=0.5627 و Accuracy=0.5813).</p>
+<p class="summary">بهترین نمایش در این اجرای واقعی بر اساس Macro-F1: tfidf (Macro-F1=0.5602 و Accuracy=0.5791).</p>
 <p><a href="tables/classification_comparison.csv">دریافت جدول مقایسه</a> | <a href="tables/cross_validation_folds.csv">دریافت نتایج هر fold</a></p>
 </section>
 <section><h2>۷. نتیجه‌گیری</h2>
