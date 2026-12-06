@@ -12,7 +12,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;ma
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0}.stat{background:linear-gradient(145deg,#17263d,#101a2b);border:1px solid var(--line);border-radius:16px;padding:17px 19px;box-shadow:var(--shadow)}.stat b{display:block;font-size:25px;direction:ltr;text-align:right}.stat span{color:var(--muted);font-size:12px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:13px;margin:28px 0 18px}.tab{border:1px solid var(--line);background:#121d2e;color:var(--muted);padding:10px 15px;border-radius:11px;cursor:pointer;font:inherit;font-size:13px}.tab.active{background:#1d3a61;color:white;border-color:#427fca}
 .panel{display:none;background:linear-gradient(150deg,#121e30,#0f1929);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow);min-height:360px}.panel.active{display:block}.panel h2{margin:0 0 6px;font-size:21px}.lead{color:var(--muted);font-size:13px;margin:0 0 18px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.chart{background:#f8fafc;border-radius:14px;padding:12px;overflow:hidden}.chart img{display:block;width:100%;height:auto;max-height:440px;object-fit:contain}.chart figcaption{color:#334155;font-size:12px;padding:8px 4px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.chart{background:#f8fafc;border-radius:14px;padding:12px;overflow:hidden}.chart img{display:block;width:100%;height:auto;max-height:440px;object-fit:contain;cursor:zoom-in;transition:transform .18s ease}.chart img:hover{transform:scale(1.015)}
+.lightbox{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(3,8,18,.94);backdrop-filter:blur(8px)}.lightbox.open{display:flex}.lightbox img{max-width:min(96vw,1600px);max-height:88vh;width:auto;height:auto;object-fit:contain;border-radius:10px;box-shadow:0 20px 70px #0009;cursor:zoom-out}.lightbox-close{position:absolute;top:18px;left:22px;width:46px;height:46px;border:1px solid #ffffff55;border-radius:50%;background:#17243a;color:white;font-size:28px;line-height:1;cursor:pointer}.lightbox-caption{position:absolute;bottom:14px;left:5%;right:5%;text-align:center;color:#e8eef8;font-size:13px}.chart img:focus-visible{outline:3px solid var(--accent);outline-offset:4px}.chart figcaption{color:#334155;font-size:12px;padding:8px 4px 0}
 .frame{width:100%;height:760px;border:1px solid var(--line);border-radius:12px;background:white}.reportframe{height:900px}.subtabs{display:flex;gap:8px;margin:14px 0}.subtabs button{background:#1a2a42;color:var(--text);border:1px solid var(--line);padding:8px 12px;border-radius:9px;cursor:pointer}.subtabs button.active{border-color:var(--accent);background:#203e65}
 .metricgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.metric{padding:16px;background:#17263a;border:1px solid var(--line);border-radius:13px}.metric small{display:block;color:var(--muted)}.metric strong{font-size:23px;direction:ltr;display:block}.best{color:var(--green)}
 table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}th,td{padding:11px;border-bottom:1px solid var(--line);text-align:right}th{color:#b9c9de;background:#18263b}td{color:#dce6f4}.ltr{direction:ltr;text-align:left}
@@ -68,10 +69,24 @@ footer{color:#74869f;text-align:center;font-size:11px;margin-top:26px}
 </div>
 <div class="note">فایل‌های خام پیام‌ها و داده‌های مشابهت شامل متن پیام‌ها هستند و همان داده‌های موجود در مخزن عمومی را نمایش می‌دهند. برای ارائه شفاهی معمولاً نمودارها، LDAvis و جدول ارزیابی کافی‌اند.</div></section>
 <footer>Internet Discussions · Output Showcase · Published from internet_discussions_project/outputs</footer>
+<div class="lightbox" id="imageLightbox" role="dialog" aria-modal="true" aria-label="نمایش بزرگ تصویر"><button class="lightbox-close" type="button" aria-label="بستن">×</button><img id="lightboxImage" alt=""><div class="lightbox-caption" id="lightboxCaption"></div></div>
 </main>
 <script>
 document.querySelectorAll(".tab").forEach(button=>button.addEventListener("click",()=>{
  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===button));
  document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===button.dataset.tab));
 }));
+const lightbox=document.getElementById("imageLightbox");
+const lightboxImage=document.getElementById("lightboxImage");
+const lightboxCaption=document.getElementById("lightboxCaption");
+const closeLightbox=()=>{lightbox.classList.remove("open");lightboxImage.removeAttribute("src");document.body.style.overflow="";};
+document.querySelectorAll(".chart img").forEach(img=>{
+ img.tabIndex=0;img.setAttribute("role","button");img.setAttribute("aria-label","برای بزرگ‌نمایی تصویر کلیک کنید");
+ const openImage=()=>{lightboxImage.src=img.currentSrc||img.src;lightboxImage.alt=img.alt||"تصویر بزرگ‌شده";lightboxCaption.textContent=img.closest("figure")?.querySelector("figcaption")?.textContent||img.alt||"";lightbox.classList.add("open");document.body.style.overflow="hidden";};
+ img.addEventListener("click",openImage);
+ img.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openImage();}});
+});
+lightbox.querySelector(".lightbox-close").addEventListener("click",closeLightbox);
+lightbox.addEventListener("click",e=>{if(e.target===lightbox)closeLightbox();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&lightbox.classList.contains("open"))closeLightbox();});
 </script></body></html>
